@@ -1,0 +1,8 @@
+{
+  "name": " SocialSphere",
+  "description": "Connect with friends, share updates, and discover new communities effortlessly.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account record containing PII such as email.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "description": "Private email address" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public creator profile without PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "displayName": { "type": "string", "description": "Display name" },
+        "handle": { "type": "string", "description": "Creator handle" },
+        "bio": { "type": "string", "description": "Short biography" },
+        "photoUrl": { "type": "string", "description": "Optional avatar URL" },
+        "visibility": { "type": "string", "enum": ["public"], "description": "Visibility scope" },
+        "postsCount": { "type": "integer", "description": "Total published posts" },
+        "followersCount": { "type": "integer", "description": "Total followers" },
+        "followingCount": { "type": "integer", "description": "Total following" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "displayName", "handle", "bio", "visibility", "postsCount", "followersCount", "followingCount", "createdAt", "updatedAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "A social media post published by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "description": "Author UID" },
+        "authorName": { "type": "string", "description": "Author display name" },
+        "authorHandle": { "type": "string", "description": "Author handle" },
+        "authorPhotoUrl": { "type": "string", "description": "Optional author avatar URL" },
+        "content": { "type": "string", "description": "Post text content" },
+        "category": { "type": "string", "enum": ["विचार", "फ़ोटोग्राफ़ी", "यात्रा", "टेक", "संगीत", "कला", "समाचार"] },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "presetImageKey": { "type": "string", "description": "Optional preset artwork key" },
+        "imageData": { "type": "string", "description": "Optional compressed JPEG Base64 data URI" },
+        "likesCount": { "type": "integer", "description": "Like counter" },
+        "commentsCount": { "type": "integer", "description": "Comment counter" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["authorId", "authorName", "authorHandle", "content", "category", "visibility", "likesCount", "commentsCount", "createdAt", "updatedAt"]
+    },
+    "PostLike": {
+      "title": "PostLike",
+      "description": "Tracks a user's like on a post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Liker UID" },
+        "postId": { "type": "string", "description": "Target post ID" },
+        "postVisibility": { "type": "string", "enum": ["public", "private"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "postId", "postVisibility", "createdAt"]
+    },
+    "PostComment": {
+      "title": "PostComment",
+      "description": "A comment on a post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "description": "Parent post ID" },
+        "authorId": { "type": "string", "description": "Commenter UID" },
+        "authorName": { "type": "string", "description": "Commenter display name" },
+        "authorHandle": { "type": "string", "description": "Commenter handle" },
+        "authorPhotoUrl": { "type": "string", "description": "Optional commenter avatar URL" },
+        "text": { "type": "string", "description": "Comment body" },
+        "postVisibility": { "type": "string", "enum": ["public", "private"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["postId", "authorId", "authorName", "authorHandle", "text", "postVisibility", "createdAt", "updatedAt"]
+    },
+    "UserPostRef": {
+      "title": "UserPostRef",
+      "description": "User-scoped reference to a liked or bookmarked post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "description": "Referenced post ID" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["postId", "createdAt"]
+    },
+    "FollowEdge": {
+      "title": "FollowEdge",
+      "description": "User-scoped follow relationship.",
+      "type": "object",
+      "properties": {
+        "targetUserId": { "type": "string", "description": "Followed creator UID" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["targetUserId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account documents."
+    },
+    "/users/{userId}/liked_posts/{postId}": {
+      "schema": { "$ref": "#/entities/UserPostRef" },
+      "description": "Posts liked by the user."
+    },
+    "/users/{userId}/bookmarks/{postId}": {
+      "schema": { "$ref": "#/entities/UserPostRef" },
+      "description": "Posts bookmarked by the user."
+    },
+    "/users/{userId}/following/{targetUserId}": {
+      "schema": { "$ref": "#/entities/FollowEdge" },
+      "description": "Creators followed by the user."
+    },
+    "/public_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public creator profiles."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Social media posts."
+    },
+    "/posts/{postId}/likes/{likerId}": {
+      "schema": { "$ref": "#/entities/PostLike" },
+      "description": "Likes on a specific post."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/PostComment" },
+      "description": "Comments on a specific post."
+    }
+  }
+}
